@@ -9,6 +9,10 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added (Session coverage — `feature/181-session-coverage`, #181)
+- `GET /api/projects/{projectId}/sessions/{sessionId}/coverage` (`SESSION_READ`) tells what of a finished meeting no story covers: the percentage of the relevant transcript the stories' source fragments overlap and the segments none does, each with its minute, speaker and text. Greetings, farewells and filler are left out by a simple length and keyword rule; the overlap threshold and that rule are constants in `SessionCoverageCalculator`. A session still being captured or processed answers `422 SESSION_NOT_FINISHED`. No AI, nothing stored, no migration.
+- `POST .../sessions/{sessionId}/coverage/segments/{sequence}/story` (`SESSION_RUN`) runs the regular extraction over one uncovered segment and leaves the draft stories as pending suggestions of the session, keeping the fragment as origin. Checks the AI allowance before calling the model (`402 AI_QUOTA_EXCEEDED`) and is metered as `FINAL_STORIES`. See `docs/SESSION_COVERAGE.md`.
+
 ### Added (Requirements document — `feature/183-requirements-document`, #183)
 - `GET /api/projects/{projectId}/requirements-document?format=docx|pdf&includeSources&language` (`STORY_READ`) downloads the approved stories of a project as a requirements document: cover (project, version, date), contents, the project's constraints and glossary, and the stories grouped by priority with role, action, benefit, acceptance criteria and quality score, plus the quotes of the meetings they come from when `includeSources=true`. A project without approved stories answers `422 NO_APPROVED_STORIES` and no file is made; an unknown project `404 PROJECT_NOT_FOUND`; an unsupported format `400`. Written behind a `RequirementsDocumentPort` (Apache POI for Word, Apache PDFBox for PDF), with at most 1000 stories per document. No AI, nothing stored, no migration. See `docs/REQUIREMENTS_DOCUMENT.md`.
 
