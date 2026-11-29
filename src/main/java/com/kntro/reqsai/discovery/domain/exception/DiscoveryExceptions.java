@@ -45,6 +45,16 @@ public final class DiscoveryExceptions {
                 "User story '%s' has not been quality-evaluated yet".formatted(storyId));
     }
 
+    public static EntityNotFoundException projectNotFound(java.util.UUID id) {
+        return new EntityNotFoundException(DiscoveryError.PROJECT_NOT_FOUND, "Project '%s' not found".formatted(id));
+    }
+
+    /** The project has no approved story to put in a requirements document. */
+    public static DomainException noApprovedStories(java.util.UUID projectId) {
+        return new DomainException(DiscoveryError.NO_APPROVED_STORIES,
+                "Project '%s' has no approved stories to export".formatted(projectId));
+    }
+
     public static DomainException requirementGenerationFailed(String reason) {
         return new DomainException(DiscoveryError.REQUIREMENT_GENERATION_FAILED,
                 "Requirement generation failed: " + reason);
