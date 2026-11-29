@@ -45,6 +45,11 @@ public enum SessionStatus {
         return this == RECORDING || this == PAUSED || this == PROCESSING;
     }
 
+    /** Whether the capture is over and the transcript complete ({@code STOPPED}, {@code COMPLETED} or {@code FAILED}). */
+    public boolean isFinished() {
+        return this == STOPPED || this == COMPLETED || this == FAILED;
+    }
+
     /** The statuses for which {@link #isInProgress()} holds. */
     public static java.util.Set<SessionStatus> inProgress() {
         return java.util.EnumSet.of(RECORDING, PAUSED, PROCESSING);
