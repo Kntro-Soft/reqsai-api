@@ -21,6 +21,7 @@ import com.kntro.reqsai.discovery.domain.model.DiscoverySession;
 import com.kntro.reqsai.discovery.domain.model.Priority;
 import com.kntro.reqsai.discovery.domain.model.SpeakerRoster;
 import com.kntro.reqsai.discovery.domain.model.Suggestion;
+import com.kntro.reqsai.discovery.domain.model.StoryStatus;
 import com.kntro.reqsai.discovery.domain.model.SuggestionStatus;
 import com.kntro.reqsai.discovery.domain.model.TranscriptSegment;
 import com.kntro.reqsai.discovery.domain.model.UserStory;
@@ -139,6 +140,27 @@ class GenerateSessionFollowUpQueryHandlerTest {
                 .containsExactly("Reservar una mesa");
         assertThat(request.getValue().pendingQuestions()).containsExactly("¿Cuántos comensales por mesa?");
         verify(quota).assertAvailable();
+    }
+
+    @Test
+    @DisplayName("Given a rejected story, when the follow-up is asked, then the model is not given it: the client never agreed to it")
+    void should_not_give_rejected_stories_to_the_model() {
+        DiscoverySession session = sessionWithTranscript();
+        UserStory kept = new UserStory(session.getId(), session.getProjectId(), "Reservar una mesa", "comensal",
+                "reservar", "comer", Priority.HIGH, 3);
+        UserStory declined = new UserStory(session.getId(), session.getProjectId(), "Registrar un no-show",
+                "administrador", "marcar no-show", "llevar la cuenta", Priority.LOW, 2);
+        declined.changeReviewStatus(StoryStatus.REJECTED);
+        when(stories.findAllBySessionId(any(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(kept, declined)));
+        when(followUp.write(any())).thenReturn(new SessionFollowUpResult("Hablamos de reservas.", List.of(), List.of()));
+
+        handler.handle(query(session));
+
+        ArgumentCaptor<SessionFollowUpRequest> request = ArgumentCaptor.forClass(SessionFollowUpRequest.class);
+        verify(followUp).write(request.capture());
+        assertThat(request.getValue().stories()).extracting(SessionFollowUpRequest.StoryLine::title)
+                .containsExactly("Reservar una mesa");
     }
 
     @Test

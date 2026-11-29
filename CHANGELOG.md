@@ -9,6 +9,10 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed (Coverage and follow-up — `bugfix/193-coverage-questions-followup-rejected`, #193)
+- Session coverage no longer counts the interviewer's questions as relevant fragments no story covers: a segment in which more than half of the words are in questions is trivial, like a greeting, so the percentage reflects what the client said. See `docs/SESSION_COVERAGE.md`.
+- The meeting follow-up no longer receives the stories the team rejected, so it cannot word them as agreed, and its prompt now says a story still in `DRAFT` is a proposal, not a decision.
+
 ### Added (Story estimation with AI — `feature/187-story-estimation`, #187)
 - `POST /api/projects/{projectId}/stories/{storyId}/estimate` (`STORY_WRITE`) asks the AI for the points of a story and returns `suggestedPoints` (a value of the scale 1, 2, 3, 5, 8, 13, 21), a short `reason`, a `confidence`, the up to 3 similar stories already estimated that it was calibrated against (`similarStories`, found with the embeddings) and `splitRecommended` from 13 points. With no references the confidence is `LOW`. Nothing is stored: the story keeps its points until the analyst edits them. A value outside the scale or an unusable reply is asked for once more and then answers `422 REQUIREMENT_GENERATION_FAILED`; the monthly AI allowance is checked before the model is called (`402 AI_QUOTA_EXCEEDED`) and the call is metered as the new `STORY_ESTIMATION` feature (`StoryEstimationPort`, same provider as the rest). The story text reaches the model as untrusted data. No migration. See `docs/STORY_ESTIMATION.md`.
 

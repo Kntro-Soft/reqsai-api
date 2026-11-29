@@ -13,6 +13,7 @@ import com.kntro.reqsai.discovery.application.service.SessionSpeakerService;
 import com.kntro.reqsai.discovery.application.service.SpeakerTranscriptFormatter;
 import com.kntro.reqsai.discovery.domain.exception.DiscoveryExceptions;
 import com.kntro.reqsai.discovery.domain.model.DiscoverySession;
+import com.kntro.reqsai.discovery.domain.model.StoryStatus;
 import com.kntro.reqsai.discovery.domain.model.SuggestionStatus;
 import com.kntro.reqsai.discovery.domain.model.SuggestionType;
 import com.kntro.reqsai.discovery.domain.model.TranscriptSegment;
@@ -134,8 +135,11 @@ public class GenerateSessionFollowUpQueryHandler {
     private List<SessionFollowUpRequest.StoryLine> storiesOf(DiscoverySession session) {
         return stories.findAllBySessionId(session.getId(),
                         PageRequest.of(0, MAX_STORIES, Sort.by(Sort.Direction.ASC, "createdAt")))
+                .getContent().stream()
+                // A rejected story is something the team declined: it is not part of what the client agreed to.
+                .filter(s -> s.getStatus() != StoryStatus.REJECTED)
                 .map(s -> new SessionFollowUpRequest.StoryLine(s.getTitle(), s.getStatus().name()))
-                .getContent();
+                .toList();
     }
 
     private List<String> pendingQuestionsOf(DiscoverySession session) {

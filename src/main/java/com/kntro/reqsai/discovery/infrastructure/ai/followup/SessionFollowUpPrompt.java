@@ -43,7 +43,8 @@ final class SessionFollowUpPrompt {
               polite words, addressed to the client's reading ("we talked about ...").
             - DECISIONS: what both sides clearly agreed or the client clearly asked for, one short sentence each, at
               most 15. The stories listed below show what the team turned into work; use them to word the decisions,
-              not to add new ones.
+              not to add new ones. A story marked DRAFT is only a proposal: never word it as agreed, it belongs in
+              the open questions at most.
             - OPEN QUESTIONS: what the client still has to answer or confirm, written as a question addressed to the
               client, at most 15. Start from the questions listed below and add those the transcript leaves open.
             - EVIDENCE: for each decision and question give "evidence": a SHORT verbatim fragment (at most 160
