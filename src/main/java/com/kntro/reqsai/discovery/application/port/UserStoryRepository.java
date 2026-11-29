@@ -1,6 +1,7 @@
 package com.kntro.reqsai.discovery.application.port;
 
 import com.kntro.reqsai.discovery.application.query.StoryFilter;
+import com.kntro.reqsai.discovery.domain.model.StorySourceFragment;
 import com.kntro.reqsai.discovery.domain.model.UserStory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -103,6 +104,12 @@ public interface UserStoryRepository {
      * stories a second chance to enter the vector index.
      */
     List<UserStory> findUnindexedByProjectId(UUID projectId, int limit);
+
+    /**
+     * Every meeting fragment, of any story, that points at the given session. Feeds the coverage of the
+     * session's transcript.
+     */
+    List<StorySourceFragment> findSourceFragmentsBySessionId(UUID sessionId);
 
     record SimilarStory(UUID storyId, double similarity) {}
 }
