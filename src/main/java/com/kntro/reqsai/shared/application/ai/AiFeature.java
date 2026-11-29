@@ -29,6 +29,9 @@ public enum AiFeature {
     /** Proposing an improved version of a story that does not meet the quality characteristics. */
     STORY_IMPROVEMENT,
 
+    /** Suggesting the story points of a story, with the reason and the similar stories used as reference. */
+    STORY_ESTIMATION,
+
     /** Embedding vectors for similarity search; billable but cheap, so weighted down in the quota. */
     EMBEDDINGS,
 
