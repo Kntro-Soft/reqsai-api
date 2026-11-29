@@ -33,6 +33,8 @@ public enum AiFeature {
     STORY_ESTIMATION,
     /** Comparing a story with the most similar ones of the backlog to find duplicates and contradictions. */
     STORY_CONFLICTS,
+    /** Writing the follow-up of a meeting: a summary with the decisions and the open questions for the client. */
+    SESSION_FOLLOW_UP,
 
     /** Embedding vectors for similarity search; billable but cheap, so weighted down in the quota. */
     EMBEDDINGS,

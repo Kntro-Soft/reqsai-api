@@ -79,6 +79,12 @@ public final class DiscoveryExceptions {
                 "No story of the project has acceptance criteria to derive test cases from");
     }
 
+    /** The session has no transcript, so there is nothing to summarize. */
+    public static DomainException sessionWithoutContent(java.util.UUID sessionId) {
+        return new DomainException(DiscoveryError.SESSION_WITHOUT_CONTENT,
+                "Session '%s' has no transcript: there is nothing to summarize".formatted(sessionId));
+    }
+
     public static DomainException requirementGenerationFailed(String reason) {
         return new DomainException(DiscoveryError.REQUIREMENT_GENERATION_FAILED,
                 "Requirement generation failed: " + reason);
