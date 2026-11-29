@@ -31,6 +31,8 @@ public enum AiFeature {
 
     /** Suggesting the story points of a story, with the reason and the similar stories used as reference. */
     STORY_ESTIMATION,
+    /** Comparing a story with the most similar ones of the backlog to find duplicates and contradictions. */
+    STORY_CONFLICTS,
 
     /** Embedding vectors for similarity search; billable but cheap, so weighted down in the quota. */
     EMBEDDINGS,
