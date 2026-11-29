@@ -1,5 +1,6 @@
 package com.kntro.reqsai.discovery.infrastructure.persistence.repositories;
 
+import com.kntro.reqsai.discovery.domain.model.StorySourceFragment;
 import com.kntro.reqsai.discovery.domain.model.UserStory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -33,6 +34,10 @@ public interface UserStoryJpaRepository extends JpaRepository<UserStory, UUID>, 
     List<UserStory> findAllByProjectIdAndEmbeddingIsNull(UUID projectId, Pageable pageable);
 
     void deleteAllBySessionId(UUID sessionId);
+
+    /** The source fragments, of any story, that point at the session. */
+    @Query("select f from UserStory s join s.sourceFragments f where f.sessionId = :sessionId")
+    List<StorySourceFragment> findSourceFragmentsBySessionId(@Param("sessionId") UUID sessionId);
 
     /**
      * Smallest pgvector cosine <em>distance</em> ({@code <=>}, in {@code [0,2]}) between the given
