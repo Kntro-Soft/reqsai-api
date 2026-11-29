@@ -29,6 +29,9 @@ public enum AiFeature {
     /** Proposing an improved version of a story that does not meet the quality characteristics. */
     STORY_IMPROVEMENT,
 
+    /** Writing the follow-up of a meeting: a summary with the decisions and the open questions for the client. */
+    SESSION_FOLLOW_UP,
+
     /** Embedding vectors for similarity search; billable but cheap, so weighted down in the quota. */
     EMBEDDINGS,
 
