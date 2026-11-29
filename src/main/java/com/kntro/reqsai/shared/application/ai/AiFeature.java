@@ -29,6 +29,9 @@ public enum AiFeature {
     /** Proposing an improved version of a story that does not meet the quality characteristics. */
     STORY_IMPROVEMENT,
 
+    /** Comparing a story with the most similar ones of the backlog to find duplicates and contradictions. */
+    STORY_CONFLICTS,
+
     /** Embedding vectors for similarity search; billable but cheap, so weighted down in the quota. */
     EMBEDDINGS,
 
