@@ -45,6 +45,18 @@ public final class DiscoveryExceptions {
                 "User story '%s' has not been quality-evaluated yet".formatted(storyId));
     }
 
+    /** A story has no acceptance criteria, so there is nothing to derive test cases from. */
+    public static DomainException storyWithoutCriteria(java.util.UUID storyId) {
+        return new DomainException(DiscoveryError.STORY_WITHOUT_CRITERIA,
+                "User story '%s' has no acceptance criteria: add some before asking for test cases".formatted(storyId));
+    }
+
+    /** No story of the project has acceptance criteria to derive test cases from. */
+    public static DomainException noTestCases() {
+        return new DomainException(DiscoveryError.STORY_WITHOUT_CRITERIA,
+                "No story of the project has acceptance criteria to derive test cases from");
+    }
+
     public static DomainException requirementGenerationFailed(String reason) {
         return new DomainException(DiscoveryError.REQUIREMENT_GENERATION_FAILED,
                 "Requirement generation failed: " + reason);
