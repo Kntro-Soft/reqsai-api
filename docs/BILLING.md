@@ -158,7 +158,7 @@ Each successful provider call is one row of `ai_usage_events` in the organizatio
 tokens it added to the quota (`quota_tokens`) and, for speech-to-text, `audio_seconds`. `idempotency_key` is
 the provider's call id, so a call reported twice is stored and counted once. The feature is one of
 `LIVE_SUGGESTIONS`, `CHAT`, `FINAL_STORIES` (the pass that flushes a meeting when it stops), `CODE_INDEX`,
-`CODE_DEEP_SEARCH`, `DOCUMENT_CLASSIFICATION`, `STORY_IMPROVEMENT` (proposing an AI improvement of a story, `docs/STORY_IMPROVEMENT.md`), `EMBEDDINGS`, `TRANSCRIPTION` or `OTHER`.
+`CODE_DEEP_SEARCH`, `DOCUMENT_CLASSIFICATION`, `STORY_IMPROVEMENT` (proposing an AI improvement of a story, `docs/STORY_IMPROVEMENT.md`), `SESSION_FOLLOW_UP` (writing the follow-up of a meeting, `docs/SESSION_FOLLOW_UP.md`), `EMBEDDINGS`, `TRANSCRIPTION` or `OTHER`.
 
 The caller names the feature and project with `AiUsageScope.call(feature, projectId, ...)`; adapters report
 through the shared `AiUsageReporter`, which writes on a small worker pool so the AI call never waits for, or
