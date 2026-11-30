@@ -41,7 +41,10 @@ public interface RequirementsDocumentController {
                     constraints and glossary when it has them, and the stories grouped by priority, most urgent \
                     first, each with its role, action, benefit, acceptance criteria and quality score. With \
                     `includeSources=true` each story also carries the quotes of the meetings it comes from. \
-                    `language` (`es` by default, or `en`) sets the language of the fixed texts. At most 1000 \
+                    `language` (`es` by default, or `en`) sets the language of the fixed texts. `template` \
+                    (`standard` by default, or `iso29148`) chooses the layout: with `iso29148` the same data goes \
+                    in the numbered sections of ISO/IEC/IEEE 29148 (introduction, overall description, specific \
+                    requirements, verification and traceability). At most 1000 \
                     stories are included. No AI is used. A project without approved stories answers \
                     422 NO_APPROVED_STORIES and no file is made; an unknown project, 404; an unsupported \
                     format, 400. Requires the STORY_READ project permission.""")
@@ -64,5 +67,7 @@ public interface RequirementsDocumentController {
             @Parameter(description = "Whether each story carries the quotes of the meetings it comes from")
             @RequestParam(defaultValue = "false") boolean includeSources,
             @Parameter(description = "Language of the fixed texts of the document: es or en", example = "es")
-            @RequestParam(defaultValue = "es") String language);
+            @RequestParam(defaultValue = "es") String language,
+            @Parameter(description = "Layout of the document: standard or iso29148", example = "standard")
+            @RequestParam(defaultValue = "standard") String template);
 }

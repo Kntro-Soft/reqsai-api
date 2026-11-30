@@ -1,6 +1,7 @@
 package com.kntro.reqsai.discovery.infrastructure.document;
 
 import com.kntro.reqsai.discovery.application.port.RequirementsDocument;
+import com.kntro.reqsai.discovery.application.port.RequirementsDocument.Block;
 import com.kntro.reqsai.discovery.application.port.RequirementsDocument.Criterion;
 import com.kntro.reqsai.discovery.application.port.RequirementsDocument.Labels;
 import com.kntro.reqsai.discovery.application.port.RequirementsDocument.Section;
@@ -10,9 +11,11 @@ import org.apache.poi.xwpf.usermodel.ParagraphAlignment;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.apache.poi.xwpf.usermodel.XWPFRun;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTPPr;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.math.BigInteger;
 
 /** Writes a {@link RequirementsDocument} as a Word {@code .docx} with Apache POI. */
 final class DocxRequirementsDocumentRenderer {
@@ -26,9 +29,13 @@ final class DocxRequirementsDocumentRenderer {
         Labels labels = Labels.of(document.language());
         try (XWPFDocument doc = new XWPFDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             cover(doc, document, labels);
-            contents(doc, document, labels);
-            context(doc, document, labels);
-            stories(doc, document, labels);
+            if (document.template() == RequirementsDocument.Template.ISO_29148) {
+                outline(doc, document, labels);
+            } else {
+                contents(doc, document, labels);
+                context(doc, document, labels);
+                stories(doc, document, labels);
+            }
             doc.write(out);
             return out.toByteArray();
         }
@@ -38,6 +45,9 @@ final class DocxRequirementsDocumentRenderer {
         XWPFParagraph spacer = doc.createParagraph();
         spacer.setSpacingAfter(3_000);
         text(doc, labels.documentTitle(), 30, true, false, ParagraphAlignment.LEFT, 200);
+        if (document.template() == RequirementsDocument.Template.ISO_29148) {
+            text(doc, "ISO/IEC/IEEE 29148", 14, false, true, ParagraphAlignment.LEFT, 120);
+        }
         text(doc, document.projectName(), 22, true, false, ParagraphAlignment.LEFT, 600);
         text(doc, labels.version() + ": " + document.version(), 12, false, false, ParagraphAlignment.LEFT, 80);
         text(doc, labels.generated() + ": " + DocumentText.generatedOn(document), 12, false, false,
@@ -104,12 +114,43 @@ final class DocxRequirementsDocumentRenderer {
         }
     }
 
+    /** The body of the ISO template: the blocks of the outline one after another, headings with outline levels. */
+    private static void outline(XWPFDocument doc, RequirementsDocument document, Labels labels) {
+        for (Block block : document.outline()) {
+            switch (block) {
+                case Block.Heading h -> heading(doc, (h.number().isEmpty() ? "" : h.number() + "  ") + h.text(),
+                        h.level() == 1 ? 18 : 14, h.level());
+                case Block.Paragraph p -> line(doc, p.text(), 11, false, p.italic(), 120);
+                case Block.Bullet b -> line(doc, "• " + b.text(), 11, false, false, 80);
+                case Block.Term t -> {
+                    XWPFParagraph p = doc.createParagraph();
+                    p.setSpacingAfter(80);
+                    run(p, t.term(), 11, true, false);
+                    run(p, ": " + t.definition(), 11, false, false);
+                }
+                case Block.Entry e -> {
+                    XWPFParagraph p = doc.createParagraph();
+                    p.setIndentationLeft(360 * e.level());
+                    p.setSpacingAfter(40);
+                    run(p, e.text(), 11, false, false);
+                }
+                case Block.Requirement r -> story(doc, document, labels, r.story(), r.number() + "  ");
+                case Block.PageBreak ignored -> pageBreak(doc);
+            }
+        }
+    }
+
     private static void story(XWPFDocument doc, RequirementsDocument document, Labels labels, Story story) {
+        story(doc, document, labels, story, "");
+    }
+
+    private static void story(XWPFDocument doc, RequirementsDocument document, Labels labels, Story story,
+                              String numberPrefix) {
         XWPFParagraph title = doc.createParagraph();
         title.setSpacingBefore(240);
         title.setSpacingAfter(60);
         title.setKeepNext(true);
-        run(title, story.code() + "  " + story.title(), 13, true, false);
+        run(title, numberPrefix + story.code() + "  " + story.title(), 13, true, false);
         line(doc, DocumentText.statement(story, labels), 11, false, true, 60);
         line(doc, DocumentText.facts(story, labels, document.language()), 10, false, false, 100);
 
@@ -143,6 +184,17 @@ final class DocxRequirementsDocumentRenderer {
         p.setSpacingBefore(240);
         p.setSpacingAfter(120);
         p.setKeepNext(true);
+        run(p, value, size, true, false);
+    }
+
+    /** A heading that Word lists in its navigation pane: the paragraph carries an outline level (1 is the top). */
+    private static void heading(XWPFDocument doc, String value, int size, int level) {
+        XWPFParagraph p = doc.createParagraph();
+        p.setSpacingBefore(240);
+        p.setSpacingAfter(120);
+        p.setKeepNext(true);
+        CTPPr properties = p.getCTP().isSetPPr() ? p.getCTP().getPPr() : p.getCTP().addNewPPr();
+        properties.addNewOutlineLvl().setVal(BigInteger.valueOf(level - 1L));
         run(p, value, size, true, false);
     }
 

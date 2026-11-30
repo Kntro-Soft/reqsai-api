@@ -9,6 +9,9 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added (ISO/IEC/IEEE 29148 template — `feature/195-iso-29148-template`, #195)
+- The requirements document export takes `template=standard|iso29148` (`standard` by default; an unknown value is the standard one). With `iso29148` the same data goes in the numbered sections of the standard: 1 introduction (purpose, scope, definitions, references), 2 overall description (product perspective, constraints, assumptions), 3 specific requirements (functional requirements numbered `3.1.n` with their acceptance criteria as verification, and non-functional) and 4 verification and traceability. What the project does not record is said so, not invented. The Word headings carry outline levels, so Word lists them in its navigation pane; the file name gets `-iso29148`. No migration. See `docs/REQUIREMENTS_DOCUMENT.md`.
+
 ### Fixed (Coverage and follow-up — `bugfix/193-coverage-questions-followup-rejected`, #193)
 - Session coverage no longer counts the interviewer's questions as relevant fragments no story covers: a segment in which more than half of the words are in questions is trivial, like a greeting, so the percentage reflects what the client said. See `docs/SESSION_COVERAGE.md`.
 - The meeting follow-up no longer receives the stories the team rejected, so it cannot word them as agreed, and its prompt now says a story still in `DRAFT` is a proposal, not a decision.

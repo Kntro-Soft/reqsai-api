@@ -134,4 +134,58 @@ class OfficeRequirementsDocumentAdapterTest {
 
         assertThat(word).contains("Aún sin criterios de aceptación.").doesNotContain("Restricciones", "Calidad:");
     }
+
+    private static RequirementsDocument isoDocument(Language language) {
+        RequirementsDocument base = new RequirementsDocument("Reservas de mesas", "Plataforma de reservas",
+                "Gastronomía", Instant.parse("2026-11-29T15:00:00Z"), "2026.11.29", language, true, 1,
+                List.of("Debe funcionar sin conexión"), List.of(new GlossaryTerm("Comensal", "Persona que reserva")),
+                List.of(new Section(Priority.HIGH,
+                        List.of(story("HU-001", "Reservar una mesa", List.of("quiero reservar una mesa"))))));
+        return new RequirementsDocument(base.projectName(), base.description(), base.domain(), base.generatedAt(),
+                base.version(), base.language(), base.includesSources(), base.totalApproved(), base.constraints(),
+                base.glossary(), base.sections(), RequirementsDocument.Template.ISO_29148,
+                com.kntro.reqsai.discovery.application.service.IsoRequirementsOutline.build(base));
+    }
+
+    @Test
+    @DisplayName("the ISO Word document holds the numbered sections of the standard and the requirement with its criteria")
+    void should_write_the_iso_word_document() throws IOException {
+        byte[] bytes = adapter.render(isoDocument(Language.ES), Format.DOCX);
+
+        String text = wordText(bytes);
+        assertThat(text).contains("ISO/IEC/IEEE 29148", "1  Introducción", "1.1  Propósito", "1.3  Definiciones",
+                        "2.2  Restricciones", "3  Requisitos específicos", "3.1  Requisitos funcionales",
+                        "3.2  Requisitos no funcionales", "4  Verificación y trazabilidad")
+                .contains("Comensal: Persona que reserva", "Debe funcionar sin conexión")
+                .contains("3.1.1  HU-001  Reservar una mesa", "Dado: hay mesas libres", "Calidad: 92/100")
+                .contains("3.1.1  HU-001  |  Alta  |  1 criterios  |  Calidad 92/100  |  1 citas");
+    }
+
+    @Test
+    @DisplayName("the ISO Word headings carry outline levels so Word lists them in its navigation pane")
+    void should_mark_the_iso_headings_with_outline_levels() throws IOException {
+        byte[] bytes = adapter.render(isoDocument(Language.ES), Format.DOCX);
+
+        try (XWPFDocument doc = new XWPFDocument(new ByteArrayInputStream(bytes))) {
+            var levelled = doc.getParagraphs().stream()
+                    .filter(p -> p.getCTP().isSetPPr() && p.getCTP().getPPr().isSetOutlineLvl()).toList();
+            assertThat(levelled).extracting(p -> p.getText().strip())
+                    .contains("1  Introducción", "1.1  Propósito", "3.1  Requisitos funcionales");
+            assertThat(levelled.stream().filter(p -> p.getText().strip().equals("1  Introducción")).findFirst()
+                    .orElseThrow().getCTP().getPPr().getOutlineLvl().getVal()).isEqualTo(java.math.BigInteger.ZERO);
+            assertThat(levelled.stream().filter(p -> p.getText().strip().equals("1.1  Propósito")).findFirst()
+                    .orElseThrow().getCTP().getPPr().getOutlineLvl().getVal()).isEqualTo(java.math.BigInteger.ONE);
+        }
+    }
+
+    @Test
+    @DisplayName("the ISO PDF opens and holds the same sections, in English when asked")
+    void should_write_the_iso_pdf() throws IOException {
+        String english = pdfText(adapter.render(isoDocument(Language.EN), Format.PDF));
+        String spanish = pdfText(adapter.render(isoDocument(Language.ES), Format.PDF));
+
+        assertThat(english).contains("ISO/IEC/IEEE 29148", "1  Introduction", "2  Overall description",
+                "3.1  Functional requirements", "4  Verification and traceability", "3.1.1  US-001".replace("US", "HU"));
+        assertThat(spanish).contains("1  Introducción", "3.1.1  HU-001  Reservar una mesa", "Dado: hay mesas libres");
+    }
 }
