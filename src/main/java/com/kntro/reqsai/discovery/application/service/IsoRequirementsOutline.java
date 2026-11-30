@@ -141,12 +141,14 @@ public final class IsoRequirementsOutline {
         List<String> parts = new ArrayList<>();
         parts.add(number + "  " + story.code());
         parts.add(labels.priorityName(story.priority(), document.language()));
-        parts.add(t.of("%d criterios", "%d criteria").formatted(story.criteria().size()));
+        int criteria = story.criteria().size();
+        parts.add(criteria == 1 ? t.of("1 criterio", "1 criterion") : t.of("%d criterios", "%d criteria").formatted(criteria));
         if (story.qualityScore() != null) {
             parts.add(labels.quality() + " " + story.qualityScore() + "/100");
         }
         if (document.includesSources()) {
-            parts.add(t.of("%d citas", "%d quotes").formatted(story.sources().size()));
+            int quotes = story.sources().size();
+            parts.add(quotes == 1 ? t.of("1 cita", "1 quote") : t.of("%d citas", "%d quotes").formatted(quotes));
         }
         return String.join("  |  ", parts);
     }

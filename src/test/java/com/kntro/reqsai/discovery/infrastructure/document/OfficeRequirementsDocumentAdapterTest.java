@@ -158,7 +158,7 @@ class OfficeRequirementsDocumentAdapterTest {
                         "3.2  Requisitos no funcionales", "4  Verificación y trazabilidad")
                 .contains("Comensal: Persona que reserva", "Debe funcionar sin conexión")
                 .contains("3.1.1  HU-001  Reservar una mesa", "Dado: hay mesas libres", "Calidad: 92/100")
-                .contains("3.1.1  HU-001  |  Alta  |  1 criterios  |  Calidad 92/100  |  1 citas");
+                .contains("3.1.1  HU-001  |  Alta  |  1 criterio  |  Calidad 92/100  |  1 cita");
     }
 
     @Test
