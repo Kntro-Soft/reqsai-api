@@ -1,5 +1,6 @@
 package com.kntro.reqsai.discovery.domain.exception;
 
+import com.kntro.reqsai.discovery.domain.model.SessionStatus;
 import com.kntro.reqsai.discovery.domain.model.SuggestionStatus;
 import com.kntro.reqsai.shared.domain.exception.DomainException;
 import com.kntro.reqsai.shared.domain.exception.EntityNotFoundException;
@@ -43,6 +44,45 @@ public final class DiscoveryExceptions {
     public static EntityNotFoundException storyQualityNotEvaluated(java.util.UUID storyId) {
         return new EntityNotFoundException(DiscoveryError.STORY_QUALITY_NOT_EVALUATED,
                 "User story '%s' has not been quality-evaluated yet".formatted(storyId));
+    }
+
+    /** The session is still being captured or processed, so its transcript is not complete yet. */
+    public static DomainException sessionNotFinished(java.util.UUID id, SessionStatus status) {
+        return new DomainException(DiscoveryError.SESSION_NOT_FINISHED,
+                "Session '%s' is %s: it must finish before this can be done".formatted(id, status));
+    }
+
+    public static EntityNotFoundException transcriptSegmentNotFound(java.util.UUID sessionId, int sequence) {
+        return new EntityNotFoundException(DiscoveryError.TRANSCRIPT_SEGMENT_NOT_FOUND,
+                "Segment %d of session '%s' not found".formatted(sequence, sessionId));
+    }
+
+    public static EntityNotFoundException projectNotFound(java.util.UUID id) {
+        return new EntityNotFoundException(DiscoveryError.PROJECT_NOT_FOUND, "Project '%s' not found".formatted(id));
+    }
+
+    /** The project has no approved story to put in a requirements document. */
+    public static DomainException noApprovedStories(java.util.UUID projectId) {
+        return new DomainException(DiscoveryError.NO_APPROVED_STORIES,
+                "Project '%s' has no approved stories to export".formatted(projectId));
+    }
+
+    /** A story has no acceptance criteria, so there is nothing to derive test cases from. */
+    public static DomainException storyWithoutCriteria(java.util.UUID storyId) {
+        return new DomainException(DiscoveryError.STORY_WITHOUT_CRITERIA,
+                "User story '%s' has no acceptance criteria: add some before asking for test cases".formatted(storyId));
+    }
+
+    /** No story of the project has acceptance criteria to derive test cases from. */
+    public static DomainException noTestCases() {
+        return new DomainException(DiscoveryError.STORY_WITHOUT_CRITERIA,
+                "No story of the project has acceptance criteria to derive test cases from");
+    }
+
+    /** The session has no transcript, so there is nothing to summarize. */
+    public static DomainException sessionWithoutContent(java.util.UUID sessionId) {
+        return new DomainException(DiscoveryError.SESSION_WITHOUT_CONTENT,
+                "Session '%s' has no transcript: there is nothing to summarize".formatted(sessionId));
     }
 
     public static DomainException requirementGenerationFailed(String reason) {

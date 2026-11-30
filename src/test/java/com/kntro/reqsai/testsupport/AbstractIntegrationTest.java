@@ -39,10 +39,13 @@ public abstract class AbstractIntegrationTest {
 
     // The data directory lives in a RAM-backed tmpfs: the heavy per-tenant Flyway migrations
     // run far faster and nothing needs to survive the JVM, which is exactly what tests want.
+    // max_connections is raised because every distinct Spring test context stays cached with its own
+    // connection pool, and the default of 100 runs out once enough stub configurations exist.
     private static final PostgreSQLContainer POSTGRES =
             new PostgreSQLContainer(DockerImageName.parse("pgvector/pgvector:pg16")
                     .asCompatibleSubstituteFor("postgres"))
-                    .withTmpFs(Map.of("/var/lib/postgresql/data", "rw"));
+                    .withTmpFs(Map.of("/var/lib/postgresql/data", "rw"))
+                    .withCommand("postgres", "-c", "max_connections=400");
 
     static {
         POSTGRES.start();
