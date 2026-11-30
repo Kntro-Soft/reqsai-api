@@ -78,7 +78,7 @@ class SessionCoverageCalculatorTest {
     void should_report_zero_percent_when_nothing_is_covered() {
         List<TranscriptSegment> segments = List.of(
                 segment(1, "Necesito que el comensal reserve una mesa en línea", 0, 4_000),
-                segment(2, "¿La reserva se paga por adelantado?", 4_000, 6_000),
+                segment(2, "La reserva se paga por adelantado con tarjeta.", 4_000, 6_000),
                 segment(3, "Sí, con tarjeta.", 6_000, 7_000));
 
         Coverage coverage = SessionCoverageCalculator.calculate(segments, List.of());
@@ -138,5 +138,28 @@ class SessionCoverageCalculatorTest {
         assertThat(SessionCoverageCalculator.isTrivial("Necesitamos pagar la reserva con tarjeta")).isFalse();
         assertThat(SessionCoverageCalculator
                 .isTrivial("Hola, el gerente necesita ver el reporte de ventas del mes antes de las nueve")).isFalse();
+    }
+
+    @Test
+    @DisplayName("the interviewer's questions are trivial: they ask for a requirement, they do not state one")
+    void should_treat_questions_as_trivial() {
+        assertThat(SessionCoverageCalculator.isTrivial("¿Qué pasa cuando el turno ya está lleno?")).isTrue();
+        assertThat(SessionCoverageCalculator.isTrivial(
+                "Buenas tardes, Rosa. Gracias por tu tiempo. Cuéntame, ¿cómo reciben hoy las reservas en La Tradición?"))
+                .isTrue();
+        assertThat(SessionCoverageCalculator.isTrivial("What happens when the shift is already full for tonight?"))
+                .isTrue();
+        assertThat(SessionCoverageCalculator
+                .isTrivial("What happens when the shift is full is that we lose guests every single weekend."))
+                .isFalse();
+    }
+
+    @Test
+    @DisplayName("a statement stays relevant even when it holds a short question")
+    void should_keep_statements_with_a_short_question() {
+        assertThat(SessionCoverageCalculator.isTrivial(
+                "Perdemos clientes cuando el turno se llena y nadie les avisa nada. ¿Se entiende?")).isFalse();
+        assertThat(SessionCoverageCalculator.isMostlyQuestions("Necesitamos ver las mesas libres en una pantalla."))
+                .isFalse();
     }
 }

@@ -62,12 +62,12 @@ class SessionCoverageIntegrationTest extends AbstractIntegrationTest {
         @Primary
         TranscriptionPort diarizedTranscriptionPort() {
             return (_, _, _) -> new TranscriptionResult(
-                    "Necesito que el comensal reserve una mesa en línea. ¿La reserva se paga por adelantado? "
+                    "Necesito que el comensal reserve una mesa en línea. La reserva se paga por adelantado con tarjeta. "
                             + "Sí, con tarjeta.",
                     "es", 8_000L, 0.95,
                     List.of(new TranscriptionResult.SpeakerSegment("0",
                             "Necesito que el comensal reserve una mesa en línea.", 0, 4_000, 0.95),
-                            new TranscriptionResult.SpeakerSegment("1", "¿La reserva se paga por adelantado?", 4_000,
+                            new TranscriptionResult.SpeakerSegment("1", "La reserva se paga por adelantado con tarjeta.", 4_000,
                                     6_000, 0.9),
                             new TranscriptionResult.SpeakerSegment("0", "Sí, con tarjeta.", 6_100, 8_000, 0.95)));
         }
@@ -128,7 +128,7 @@ class SessionCoverageIntegrationTest extends AbstractIntegrationTest {
         assertThat(gap.path("startMs").asLong()).isEqualTo(4_000L);
         assertThat(gap.path("endMs").asLong()).isEqualTo(6_000L);
         assertThat(gap.path("speaker").asString()).isEqualTo("Luis Mesa");
-        assertThat(gap.path("text").asString()).isEqualTo("¿La reserva se paga por adelantado?");
+        assertThat(gap.path("text").asString()).isEqualTo("La reserva se paga por adelantado con tarjeta.");
     }
 
     @Test

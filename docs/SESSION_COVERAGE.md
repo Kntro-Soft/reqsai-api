@@ -17,6 +17,7 @@ Answers "did I miss anything the client said?": which parts of a finished meetin
 | A segment is **trivial** (not counted, neither covered nor missing) when it has fewer words than | `MIN_WORDS = 4` |
 | ... or it has up to this many words and holds a greeting or farewell phrase ("hola", "buenos días", "gracias", "hasta luego", ...) | `GREETING_MAX_WORDS = 8` |
 | ... or every word is filler ("ok", "claro", "mmm", "perfecto", ...) | `FILLER_WORDS` |
+| ... or more than half of its words sit in sentences that end in a question mark (the interviewer asking, not the client stating a requirement) | `isMostlyQuestions` |
 
 The range of a fragment goes from the segment where its quote starts to the one where it ends (`QuoteLocator.span` over the few segments after it, as in the story sources view). A fragment without a segment (older stories, or a quote the model gave that could not be located) covers nothing. `coveragePercent` is covered over relevant segments, rounded down, so 100 always means nothing is missing; it is 0 when the transcript has nothing relevant (check `relevantSegments`).
 

@@ -21,8 +21,9 @@ import java.util.Set;
  * range).</li>
  * <li><b>Trivial</b>: greetings, farewells and filler are not counted, neither
  * as covered nor as missing ({@link #isTrivial(String)}): a segment with fewer
- * than {@link #MIN_WORDS} words, a short one that holds a greeting phrase, or
- * one made only of filler words.</li>
+ * than {@link #MIN_WORDS} words, a short one that holds a greeting phrase, one
+ * made only of filler words, or one that is mostly questions (the interviewer
+ * asking, not the client stating a requirement).</li>
  * </ul>
  * The percentage is over the relevant segments, rounded down so 100 % always
  * means nothing is missing.
@@ -120,6 +121,8 @@ public final class SessionCoverageCalculator {
         String normalized = normalize(text);
         if (normalized.isBlank())
             return true;
+        if (isMostlyQuestions(text))
+            return true;
         String[] words = normalized.split(" ");
         if (words.length < MIN_WORDS)
             return true;
@@ -133,6 +136,25 @@ public final class SessionCoverageCalculator {
                 return false;
         }
         return true;
+    }
+
+    /**
+     * True when more than half of the words of the segment sit in sentences that
+     * end in a question mark: the interviewer asking, which states no requirement.
+     */
+    static boolean isMostlyQuestions(String text) {
+        int total = 0;
+        int inQuestions = 0;
+        for (String sentence : text.strip().split("(?<=[.!?…])\\s+")) {
+            String trimmed = sentence.strip();
+            if (trimmed.isEmpty())
+                continue;
+            int words = trimmed.split("\\s+").length;
+            total += words;
+            if (trimmed.endsWith("?"))
+                inQuestions += words;
+        }
+        return total > 0 && inQuestions * 2 > total;
     }
 
     private static String normalize(String value) {
