@@ -28,14 +28,16 @@ public class RequirementsDocumentControllerImpl implements RequirementsDocumentC
 
     @Override
     @PreAuthorize("@authz.projectPermission(#projectId, 'STORY_READ', authentication)")
-    public ResponseEntity<byte[]> export(UUID projectId, String format, boolean includeSources, String language) {
+    public ResponseEntity<byte[]> export(UUID projectId, String format, boolean includeSources, String language,
+                                         String template) {
         RequirementsDocumentPort.Format parsed = RequirementsDocumentPort.Format.parse(format);
         if (parsed == null) {
             throw new DomainException(CommonError.INVALID_FIELD,
                     "Unsupported format '%s': use docx or pdf".formatted(format));
         }
         RenderedRequirementsDocument file = exportDocument.handle(new ExportRequirementsDocumentQuery(
-                projectId, parsed, includeSources, RequirementsDocument.Language.parse(language)));
+                projectId, parsed, includeSources, RequirementsDocument.Language.parse(language),
+                RequirementsDocument.Template.parse(template)));
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(file.mediaType()))
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()

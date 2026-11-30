@@ -52,6 +52,15 @@ public final class RequirementsDocumentAssembler {
     public static RequirementsDocument assemble(ProjectSnapshot project, List<UserStory> approved, int totalApproved,
                                                 Map<UUID, StoryQualityAssessment> quality, boolean includeSources,
                                                 Language language, Instant generatedAt) {
+        return assemble(project, approved, totalApproved, quality, includeSources, language, generatedAt,
+                RequirementsDocument.Template.STANDARD);
+    }
+
+    /** As above, in the given template: the ISO one also carries the numbered outline of ISO/IEC/IEEE 29148. */
+    public static RequirementsDocument assemble(ProjectSnapshot project, List<UserStory> approved, int totalApproved,
+                                                Map<UUID, StoryQualityAssessment> quality, boolean includeSources,
+                                                Language language, Instant generatedAt,
+                                                RequirementsDocument.Template template) {
         Map<Priority, List<UserStory>> byPriority = new EnumMap<>(Priority.class);
         approved.stream()
                 .sorted(Comparator.comparing(UserStory::getCreatedAt, Comparator.nullsLast(Comparator.naturalOrder()))
@@ -75,11 +84,18 @@ public final class RequirementsDocumentAssembler {
             sections.add(new Section(priority, rendered));
         }
 
-        return new RequirementsDocument(project.name(), blankToNull(project.description()),
+        RequirementsDocument document = new RequirementsDocument(project.name(), blankToNull(project.description()),
                 blankToNull(project.domain()), generatedAt, VERSION.format(generatedAt), language, includeSources,
                 Math.max(totalApproved, approved.size()), project.constraints(),
                 project.glossaryTerms().stream().map(t -> new GlossaryTerm(t.term(), t.definition())).toList(),
                 sections);
+        if (template != RequirementsDocument.Template.ISO_29148) {
+            return document;
+        }
+        return new RequirementsDocument(document.projectName(), document.description(), document.domain(),
+                document.generatedAt(), document.version(), document.language(), document.includesSources(),
+                document.totalApproved(), document.constraints(), document.glossary(), document.sections(),
+                RequirementsDocument.Template.ISO_29148, IsoRequirementsOutline.build(document));
     }
 
     private static Story toStory(String code, UserStory story, StoryQualityAssessment assessment,

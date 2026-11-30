@@ -147,4 +147,74 @@ class RequirementsDocumentAssemblerTest {
         assertThat(document.description()).isNull();
         assertThat(document.domain()).isNull();
     }
+
+    @Test
+    @DisplayName("the standard template carries no outline; the ISO one does")
+    void should_carry_an_outline_only_in_the_iso_template() {
+        UserStory a = story("Reservar una mesa", Priority.HIGH);
+
+        RequirementsDocument standard = RequirementsDocumentAssembler.assemble(project(), List.of(a), 1, Map.of(),
+                false, Language.ES, NOW);
+        RequirementsDocument iso = RequirementsDocumentAssembler.assemble(project(), List.of(a), 1, Map.of(), false,
+                Language.ES, NOW, RequirementsDocument.Template.ISO_29148);
+
+        assertThat(standard.template()).isEqualTo(RequirementsDocument.Template.STANDARD);
+        assertThat(standard.outline()).isEmpty();
+        assertThat(iso.template()).isEqualTo(RequirementsDocument.Template.ISO_29148);
+        assertThat(iso.outline()).isNotEmpty();
+    }
+
+    @Test
+    @DisplayName("the ISO outline has the numbered sections of ISO/IEC/IEEE 29148 in order, with the data of the project")
+    void should_lay_the_iso_sections_out_in_order() {
+        UserStory a = story("Reservar una mesa", Priority.CRITICAL);
+        UserStory b = story("Cancelar la reserva", Priority.HIGH);
+
+        RequirementsDocument iso = RequirementsDocumentAssembler.assemble(project(), List.of(b, a), 2, Map.of(), true,
+                Language.ES, NOW, RequirementsDocument.Template.ISO_29148);
+
+        List<RequirementsDocument.Block.Heading> headings = iso.outline().stream()
+                .filter(RequirementsDocument.Block.Heading.class::isInstance)
+                .map(RequirementsDocument.Block.Heading.class::cast).toList();
+        assertThat(headings).extracting(h -> h.number() + " " + h.text()).containsExactly(" Contenido",
+                "1 Introducción", "1.1 Propósito", "1.2 Alcance", "1.3 Definiciones, siglas y abreviaturas",
+                "1.4 Referencias", "2 Descripción general", "2.1 Perspectiva del producto", "2.2 Restricciones",
+                "2.3 Supuestos y dependencias", "3 Requisitos específicos", "3.1 Requisitos funcionales",
+                "3.2 Requisitos no funcionales", "4 Verificación y trazabilidad");
+        assertThat(iso.outline()).anySatisfy(block -> assertThat(block)
+                .isEqualTo(new RequirementsDocument.Block.Term("Comensal", "Persona que reserva")));
+        assertThat(iso.outline()).anySatisfy(block -> assertThat(block)
+                .isEqualTo(new RequirementsDocument.Block.Bullet("Debe funcionar sin conexión")));
+        assertThat(iso.outline().stream().filter(RequirementsDocument.Block.Requirement.class::isInstance)
+                .map(RequirementsDocument.Block.Requirement.class::cast))
+                .extracting(r -> r.number() + " " + r.story().code())
+                .containsExactly("3.1.1 HU-001", "3.1.2 HU-002");
+    }
+
+    @Test
+    @DisplayName("what the project does not record is said so, not invented, and the outline follows the language")
+    void should_say_what_is_missing_and_follow_the_language() {
+        ProjectSnapshot bare = new ProjectSnapshot(UUID.randomUUID(), "Table booking", null, List.of(), List.of(),
+                List.of(), List.of(), null, null, List.of(), List.of());
+
+        RequirementsDocument iso = RequirementsDocumentAssembler.assemble(bare, List.of(story("Book", Priority.LOW)), 1,
+                Map.of(), false, Language.EN, NOW, RequirementsDocument.Template.ISO_29148);
+
+        assertThat(iso.outline()).anySatisfy(block -> assertThat(block)
+                .isEqualTo(new RequirementsDocument.Block.Paragraph("The project defines no terms.", true)));
+        assertThat(iso.outline()).anySatisfy(block -> assertThat(block)
+                .isEqualTo(new RequirementsDocument.Block.Paragraph("The project records no constraints.", true)));
+        assertThat(iso.outline()).anySatisfy(block -> assertThat(block).isEqualTo(
+                new RequirementsDocument.Block.Heading(2, "3.2", "Non-functional requirements")));
+    }
+
+    @Test
+    @DisplayName("the template parameter accepts iso29148 in any case and falls back to the standard one")
+    void should_parse_the_template() {
+        assertThat(RequirementsDocument.Template.parse("iso29148")).isEqualTo(RequirementsDocument.Template.ISO_29148);
+        assertThat(RequirementsDocument.Template.parse("ISO-29148")).isEqualTo(RequirementsDocument.Template.ISO_29148);
+        assertThat(RequirementsDocument.Template.parse("standard")).isEqualTo(RequirementsDocument.Template.STANDARD);
+        assertThat(RequirementsDocument.Template.parse(null)).isEqualTo(RequirementsDocument.Template.STANDARD);
+        assertThat(RequirementsDocument.Template.parse("whatever")).isEqualTo(RequirementsDocument.Template.STANDARD);
+    }
 }

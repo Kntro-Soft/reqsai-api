@@ -72,11 +72,12 @@ public class ExportRequirementsDocumentQueryHandler {
 
         Instant now = Instant.now();
         RequirementsDocument document = RequirementsDocumentAssembler.assemble(project, approved, (int) total,
-                qualityReader.read(approved), query.includeSources(), query.language(), now);
+                qualityReader.read(approved), query.includeSources(), query.language(), now, query.template());
         byte[] bytes = documents.render(document, query.format());
         log.info("Requirements document of project {} exported as {}: {} of {} approved stories, sources={}",
                 query.projectId(), query.format(), document.storyCount(), total, query.includeSources());
-        return new RenderedRequirementsDocument("%s-%s.%s".formatted(slug(project.name()), STAMP.format(now),
+        String kind = query.template() == RequirementsDocument.Template.ISO_29148 ? "-iso29148" : "";
+        return new RenderedRequirementsDocument("%s%s-%s.%s".formatted(slug(project.name()), kind, STAMP.format(now),
                 query.format().extension()), query.format().mediaType(), bytes);
     }
 

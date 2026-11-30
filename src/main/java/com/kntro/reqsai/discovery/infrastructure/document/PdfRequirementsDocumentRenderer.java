@@ -1,6 +1,7 @@
 package com.kntro.reqsai.discovery.infrastructure.document;
 
 import com.kntro.reqsai.discovery.application.port.RequirementsDocument;
+import com.kntro.reqsai.discovery.application.port.RequirementsDocument.Block;
 import com.kntro.reqsai.discovery.application.port.RequirementsDocument.Criterion;
 import com.kntro.reqsai.discovery.application.port.RequirementsDocument.Labels;
 import com.kntro.reqsai.discovery.application.port.RequirementsDocument.Section;
@@ -36,9 +37,13 @@ final class PdfRequirementsDocumentRenderer {
         try (PDDocument pdf = new PDDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Writer w = new Writer(pdf);
             cover(w, document, labels);
-            contents(w, document, labels);
-            context(w, document, labels);
-            stories(w, document, labels);
+            if (document.template() == RequirementsDocument.Template.ISO_29148) {
+                outline(w, document, labels);
+            } else {
+                contents(w, document, labels);
+                context(w, document, labels);
+                stories(w, document, labels);
+            }
             w.finish(labels.page());
             pdf.save(out);
             return out.toByteArray();
@@ -48,6 +53,9 @@ final class PdfRequirementsDocumentRenderer {
     private static void cover(Writer w, RequirementsDocument document, Labels labels) throws IOException {
         w.space(150);
         w.paragraph(labels.documentTitle(), Writer.BOLD, 28, 0, 10);
+        if (document.template() == RequirementsDocument.Template.ISO_29148) {
+            w.paragraph("ISO/IEC/IEEE 29148", Writer.ITALIC, 14, 0, 8);
+        }
         w.paragraph(document.projectName(), Writer.BOLD, 20, 0, 24);
         w.paragraph(labels.version() + ": " + document.version(), Writer.REGULAR, 12, 0, 4);
         w.paragraph(labels.generated() + ": " + DocumentText.generatedOn(document), Writer.REGULAR, 12, 0, 4);
@@ -114,11 +122,36 @@ final class PdfRequirementsDocumentRenderer {
         }
     }
 
+    /** The body of the ISO template: the blocks of the outline one after another. */
+    private static void outline(Writer w, RequirementsDocument document, Labels labels) throws IOException {
+        for (Block block : document.outline()) {
+            switch (block) {
+                case Block.Heading h -> {
+                    w.keepTogether(60);
+                    w.space(h.level() == 1 ? 10 : 6);
+                    w.paragraph((h.number().isEmpty() ? "" : h.number() + "  ") + h.text(), Writer.BOLD,
+                            h.level() == 1 ? 18 : 14, 0, 6);
+                }
+                case Block.Paragraph p -> w.paragraph(p.text(), p.italic() ? Writer.ITALIC : Writer.REGULAR, 11, 0, 6);
+                case Block.Bullet b -> w.paragraph("- " + b.text(), Writer.REGULAR, 11, 10, 3);
+                case Block.Term t -> w.paragraph(t.term() + ": " + t.definition(), Writer.REGULAR, 11, 10, 3);
+                case Block.Entry e -> w.paragraph(e.text(), Writer.REGULAR, 11, 18f * e.level(), 2);
+                case Block.Requirement r -> story(w, document, labels, r.story(), r.number() + "  ");
+                case Block.PageBreak ignored -> w.newPage();
+            }
+        }
+    }
+
     private static void story(Writer w, RequirementsDocument document, Labels labels, Story story)
             throws IOException {
+        story(w, document, labels, story, "");
+    }
+
+    private static void story(Writer w, RequirementsDocument document, Labels labels, Story story,
+                              String numberPrefix) throws IOException {
         w.keepTogether(90);
         w.space(8);
-        w.paragraph(story.code() + "  " + story.title(), Writer.BOLD, 13, 0, 3);
+        w.paragraph(numberPrefix + story.code() + "  " + story.title(), Writer.BOLD, 13, 0, 3);
         w.paragraph(DocumentText.statement(story, labels), Writer.ITALIC, 11, 0, 3);
         w.paragraph(DocumentText.facts(story, labels, document.language()), Writer.REGULAR, 10, 0, 6);
 

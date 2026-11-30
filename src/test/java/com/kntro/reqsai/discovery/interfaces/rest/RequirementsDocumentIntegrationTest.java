@@ -92,6 +92,39 @@ class RequirementsDocumentIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    @DisplayName("with template=iso29148 the Word document has the sections of ISO/IEC/IEEE 29148 and the file name says so")
+    void should_download_the_iso_template() throws IOException {
+        Fixture f = projectWithStories();
+
+        ResponseEntity<byte[]> res = download(OWNER_USER_ID, f.orgId, uri(f, "docx", true) + "&template=iso29148");
+
+        assertThat(res.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(res.getHeaders().getContentDisposition().getFilename()).contains("-iso29148-").endsWith(".docx");
+        try (XWPFDocument doc = new XWPFDocument(new ByteArrayInputStream(res.getBody()));
+             XWPFWordExtractor extractor = new XWPFWordExtractor(doc)) {
+            assertThat(extractor.getText()).contains("ISO/IEC/IEEE 29148", "1  Introducción", "2  Descripción general",
+                            "3.1  Requisitos funcionales", "4  Verificación y trazabilidad")
+                    .contains("3.1.1  HU-001", "Dado: hay mesas libres")
+                    .doesNotContain("Borrador sin aprobar");
+        }
+    }
+
+    @Test
+    @DisplayName("an unknown template falls back to the standard layout")
+    void should_fall_back_to_the_standard_template() throws IOException {
+        Fixture f = projectWithStories();
+
+        ResponseEntity<byte[]> res = download(OWNER_USER_ID, f.orgId, uri(f, "docx", false) + "&template=whatever");
+
+        assertThat(res.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(res.getHeaders().getContentDisposition().getFilename()).doesNotContain("iso29148");
+        try (XWPFDocument doc = new XWPFDocument(new ByteArrayInputStream(res.getBody()));
+             XWPFWordExtractor extractor = new XWPFWordExtractor(doc)) {
+            assertThat(extractor.getText()).contains("Historias aprobadas").doesNotContain("Alcance");
+        }
+    }
+
+    @Test
     @DisplayName("Given a project without approved stories, when the analyst exports, then it answers 422 NO_APPROVED_STORIES")
     void should_refuse_when_there_are_no_approved_stories() {
         Fixture f = newProject();
