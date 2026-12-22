@@ -1,9 +1,9 @@
 plugins {
     java
-    id("org.springframework.boot") version "4.1.2"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
-    id("com.diffplug.spotless") version "8.11.0"
-    id("org.owasp.dependencycheck") version "13.0.0"
+    id("com.diffplug.spotless") version "8.12.0"
+    id("org.owasp.dependencycheck") version "13.1.0"
     jacoco
 }
 
@@ -82,7 +82,7 @@ dependencies {
     // ==================================
     // OPENAPI
     // ==================================
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0")
 
     // ==================================
     // SPRING AI
@@ -90,7 +90,7 @@ dependencies {
     implementation("org.springframework.ai:spring-ai-advisors-vector-store")
     implementation("org.springframework.ai:spring-ai-starter-model-ollama")
     implementation("org.springframework.ai:spring-ai-starter-model-openai")
-    implementation("com.deepgram:deepgram-java-sdk:0.11.4")
+    implementation("com.deepgram:deepgram-java-sdk:0.13.1")
     implementation("org.springframework.ai:spring-ai-starter-model-google-genai")
     implementation("org.springframework.ai:spring-ai-starter-vector-store-pgvector")
 
@@ -112,7 +112,7 @@ dependencies {
     // CLIENT DOCUMENTS (text extraction)
     // ==================================
     implementation("org.apache.pdfbox:pdfbox:3.0.8")
-    implementation("org.apache.poi:poi-ooxml:6.0.0")
+    implementation("org.apache.poi:poi-ooxml:6.0.1")
 
     // ==================================
     // ANNOTATION PROCESSORS
